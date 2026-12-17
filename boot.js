@@ -2,9 +2,13 @@
 (async function () {
   var msg = document.getElementById("boot");
   function say(t) { msg.textContent = t; }
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  // 入れ物（このファイルのある所）は全ページ共用、中身（d.bin）と鍵はページごと。鍵を覚える名前もページごとに分ける
+  var base = new URL(".", document.currentScript ? document.currentScript.src : location.href);
+  var page = new URL(".", location.href).pathname.slice(base.pathname.length);      // 直下は ""、下の階は "t1/" など
+  var slot = "m3d.k" + (page ? "." + page.replace(/\/$/, "") : "");
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register(base.pathname + "sw.js").catch(function () {});
   var m = /[#&]k=([A-Za-z0-9_-]{43})/.exec(location.hash), key = m && m[1];
-  try { if (key) localStorage.setItem("m3d.k", key); else key = localStorage.getItem("m3d.k"); } catch (e) {}
+  try { if (key) localStorage.setItem(slot, key); else key = localStorage.getItem(slot); } catch (e) {}
   if (!key) return say("このページは、リンクを受け取った人だけが見られます。");
   if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return say("この端末のブラウザでは開けません。iOS / ブラウザを新しくしてください。");
   var app;
